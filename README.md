@@ -4,13 +4,17 @@ A final-semester, three-student B.Tech thesis prototype for studying weather-ind
 
 The repository pairs the evaluated ML workflow with a deployment-oriented prototype: data pipelines, automated tests, backend APIs, an interactive frontend, experiment tracking, and container definitions.
 
-## Why this project exists
+## Why
 
 Power outage prediction models are often built for a single geographic region and struggle when deployed elsewhere because they learn region specific weather patterns instead of more general relationships.
 
 This project explores whether modeling interactions between multiple weather events, together with calibrated uncertainty estimation, can support transfer experiments across simulated state contexts. It has not been validated as a utility production system.
 
-## Highlights
+## What I built
+
+I worked on this as one of three B.Tech thesis students. The data pipeline, models, API, and dashboard are shared team work.
+
+### Highlights
 
 | Feature | Description |
 |---------|-------------|
@@ -20,7 +24,7 @@ This project explores whether modeling interactions between multiple weather eve
 | Deployment-Oriented Architecture | FastAPI backend and Next.js dashboard, with experimental Redis, TimescaleDB, Docker, and MLflow integration. |
 | Automated Testing | Unit and integration tests cover core feature, evaluation, schema, and API behavior. |
 
-## At a Glance
+### At a glance
 
 | Category | Details |
 |----------|---------|
@@ -31,22 +35,7 @@ This project explores whether modeling interactions between multiple weather eve
 | Testing | 58 automated unit and integration tests |
 | Best Result | AUC-ROC 0.967 on physics-informed synthetic outage targets |
 
-## Results
-
-> [!IMPORTANT]
-> These headline results evaluate physics-informed synthetic outage targets derived from weather severity. They demonstrate the modeling and calibration workflow; they are not a substitute for validation against measured utility outage records.
-
-| Metric | Value |
-|--------|-------|
-| XGBoost AUC-ROC | **0.967** |
-| Two-tree ensemble AUC-ROC | **0.966** (95% bootstrap CI: 0.944-0.984) |
-| Ensemble F1 at validation-selected threshold 0.39 | **0.947** |
-| Ensemble precision / recall at threshold 0.39 | 1.000 / 0.900 |
-| Calibrated ensemble ECE | **0.004** |
-| Features | 138 |
-| Automated tests | 58 passing locally; see CI for the current run status |
-
-## System Architecture
+## How it works
 
 ```text
                 NOAA Storm Events
@@ -74,7 +63,6 @@ This project explores whether modeling interactions between multiple weather eve
                        ▼
           Next.js Interactive Dashboard
 ```
-## Design Decisions
 
 ### Compound Weather Event Modeling
 
@@ -92,34 +80,7 @@ Regional thresholds and hazard profiles are separated into configuration files, 
 
 Training, inference, testing, deployment, and experiment tracking were designed as independent components rather than notebook based workflows, making the system easier to maintain and extend.
 
-## Quick Start
-
-```bash
-# Clone
-git clone https://github.com/DarthAether/outage-prediction-system.git
-cd outage-prediction-system
-
-# Set up Python environment
-python -m venv .venv
-# Windows: .venv\Scripts\activate
-# macOS/Linux: source .venv/bin/activate
-python -m pip install -e "./backend[ml,test]"
-
-# Train from the tracked processed research fixture
-python scripts/train.py --dataset data/processed/training_dataset.parquet --ablation --bootstrap
-
-# Run tests
-python -m pytest backend/tests -q
-
-# Verify the frontend
-cd frontend
-npm ci
-npm run build
-```
-
-The tracked processed fixture supports code verification. Rebuilding it from source requires downloading the NOAA Storm Events details CSV, placing it under `data/raw/`, and then running `scripts/build_dataset.py`; that script does not currently download the source file itself.
-
-## Data Sources
+### Data sources
 
 | Source | Records | Usage |
 |--------|---------|-------|
@@ -127,7 +88,7 @@ The tracked processed fixture supports code verification. Rebuilding it from sou
 | Physics-informed synthetic generator | 12,478 | Outage targets correlated with weather severity |
 | Simulated ERCOT-style grid load | 8,533 | Hourly load, reserve margin, frequency |
 
-## Project Structure
+### Project structure
 
 ```
 outage-prediction-system/
@@ -149,7 +110,7 @@ outage-prediction-system/
 │   └── case_study.py     # March 2022 TX storm analysis
 ├── models/               # Trained XGBoost, LightGBM, scaler, calibrator
 ├── paper/
-│   ├── main.tex          # Conference manuscript (under review)
+│   ├── main.tex          # Unpublished manuscript
 │   ├── references.bib    # 24 verified references
 │   └── figures/          # 10 publication-quality figures
 ├── config/regions/       # TX, CA, FL region configs
@@ -157,7 +118,7 @@ outage-prediction-system/
 └── data/processed/       # Training datasets (TX, CA, FL)
 ```
 
-## Engineering Stack
+### Engineering stack
 
 | Layer | Technology |
 |------|------------|
@@ -168,7 +129,49 @@ outage-prediction-system/
 | Data Processing | pandas, NumPy, H3 |
 | Testing | Pytest |
 
-## Preliminary Simulated Transfer Results
+## How to run
+
+```bash
+# Clone
+git clone https://github.com/DarthAether/outage-prediction-system.git
+cd outage-prediction-system
+
+# Set up Python 3.11+ environment
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
+python -m pip install -e "./backend[ml,test]"
+
+# Train from the tracked processed research fixture
+python scripts/train.py --dataset data/processed/training_dataset.parquet --ablation --bootstrap
+
+# Run tests
+python -m pytest backend/tests -q
+
+# Verify the frontend with Node.js 24 or later
+cd frontend
+npm ci
+npm run build
+```
+
+The tracked processed fixture supports code verification. Rebuilding it from source requires downloading the NOAA Storm Events details CSV, placing it under `data/raw/`, and then running `scripts/build_dataset.py`; that script does not currently download the source file itself.
+
+## Results and limitations
+
+> [!IMPORTANT]
+> These headline results evaluate physics-informed synthetic outage targets derived from weather severity. They demonstrate the modeling and calibration workflow; they are not a substitute for validation against measured utility outage records.
+
+| Metric | Value |
+|--------|-------|
+| XGBoost AUC-ROC | **0.967** |
+| Two-tree ensemble AUC-ROC | **0.966** (95% bootstrap CI: 0.944-0.984) |
+| Ensemble F1 at validation-selected threshold 0.39 | **0.947** |
+| Ensemble precision / recall at threshold 0.39 | 1.000 / 0.900 |
+| Calibrated ensemble ECE | **0.004** |
+| Features | 138 |
+| Automated tests | 58 passing locally; run the test command above to check your checkout |
+
+### Preliminary simulated transfer results
 
 These figures use state-specific datasets produced by the same synthetic target generator. They are exploratory transfer results within the simulated setup, not evidence of generalization to measured utility outages.
 
@@ -178,7 +181,7 @@ These figures use state-specific datasets produced by the same synthetic target 
 | California | 0.904 | 0.907 | 0.002 |
 | Florida | 0.971 | 0.973 | 0.002 |
 
-## Lessons Learned
+### Lessons learned
 
 Building the machine learning model was only one part of the project.
 
@@ -191,8 +194,9 @@ Some of the most valuable lessons from this project were:
 - Confidence calibration is as important as ranking performance when evaluating a decision-support benchmark.
 - Automated testing significantly reduced regression risk while iterating on feature engineering.
 
-## Future Work
+## What I'd do next
 
+- Evaluate against measured utility outage records when suitable data is available.
 - Real time weather ingestion
 - Online model retraining
 - Kubernetes based deployment

@@ -376,7 +376,7 @@ st.markdown(
         <span class="topbar-name">GridShield AI</span>
     </div>
     <div class="topbar-right">
-        <span class="topbar-badge">Paper #822 — manuscript under review</span>
+        <span class="topbar-badge">Unpublished manuscript (2026)</span>
         <span>Kommuri · Mahadev · Chase · Dr. Adam Baba</span>
         <span>Malla Reddy University</span>
     </div>
